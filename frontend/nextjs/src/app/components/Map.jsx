@@ -4,6 +4,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import mapboxgl from "mapbox-gl";
 
+import { fetchRoute } from "../../lib/routes";
+
 mapboxgl.accessToken = process.env.NEXT_PUBLIC_MAPBOX_TOKEN;
 //NEXT_PUBLIC_BACKEND_URL='http://127.0.0.1:8000'
 
@@ -618,19 +620,11 @@ export default function BerlinMap() {
 
     routeRequestIdRef.current[idKeySafe] = (routeRequestIdRef.current[idKeySafe] || 0) + 1;
     const requestId = routeRequestIdRef.current[idKeySafe];
-    const start_lon = start[0];
-    const start_lat = start[1];
-    const end_lon = end[0];
-    const end_lat = end[1];
-    const backendUrl = process.env.NEXT_PUBLIC_BACKEND_URL;
-    const url = `${backendUrl}/api/routes?start_lon=${start_lon}&start_lat=${start_lat}&end_lon=${end_lon}&end_lat=${end_lat}&vehicle_type=${vehicle_type}`;
     let route;
     let gradient = null;
     let routeResponse = null;
     try {
-      const res = await fetch(url);
-      const data = await res.json();
-      routeResponse = data.routes?.[0] || null;
+      routeResponse = await fetchRoute(start, end, vehicle_type);
       route = routeResponse?.geometry;
       if ((vehicle_type === 1 || vehicle_type === 2) && routeResponse) {
         const fallbackColor = vehicle_type === 2 ? ROUTE_LINE_COLORS.pt : ROUTE_LINE_COLORS.car;
@@ -1587,18 +1581,10 @@ export default function BerlinMap() {
       routeRequestIdRef.current[idKey] = (routeRequestIdRef.current[idKey] || 0) + 1;
       const requestId = routeRequestIdRef.current[idKey];
       setRouteLoading((prev) => ({ ...prev, [idKey]: true }));
-      const start_lon = start[0];
-      const start_lat = start[1];
-      const end_lon = end[0];
-      const end_lat = end[1];
-      const backendUrl = process.env.NEXT_PUBLIC_BACKEND_URL;
-      const url = `${backendUrl}/api/routes?start_lon=${start_lon}&start_lat=${start_lat}&end_lon=${end_lon}&end_lat=${end_lat}&vehicle_type=${vehicle_type}`;
       let route;
       let routeResponse = null;
       try {
-        const res = await fetch(url);
-        const data = await res.json();
-        routeResponse = data.routes?.[0] || null;
+        routeResponse = await fetchRoute(start, end, vehicle_type);
         route = routeResponse?.geometry;
       } catch (error) {
         console.error("Unable to draw route", error);
