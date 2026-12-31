@@ -40,7 +40,7 @@ Copy `.env.example` to `.env`, add a free [Mapbox](https://account.mapbox.com) t
 docker compose up --build
 ```
 
-Open http://localhost:3000. Drawing car and public transport routes also requires a Google Maps API key. Everything else works without one.
+Open [Link](https://nextjs-psi-three-20.vercel.app). Note that a drawn route line for car and public transport routes also requires a Google Maps API key. Everything else works without one.
 
 ## Data
 
