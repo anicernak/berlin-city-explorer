@@ -1,0 +1,111 @@
+frontend:
+  image:
+    repository: null
+    tag: latest
+    # cmd: ["your_cmd"]
+    # args: ["an", "array", "of", "values"]
+
+  # Port to expose on the pod.
+  port: 3000
+
+  # Path for health check.
+  health: "/"
+
+  # Readiness and liveness probe configuration.
+  readinessProbe: |
+    httpGet:
+      path: {{ .Values.health }}
+      port: {{ .Values.port }}
+    initialDelaySeconds: 10
+    timeoutSeconds: 5
+    periodSeconds: 10
+    failureThreshold: 3
+    successThreshold: 1
+
+  livenessProbe: |
+    httpGet:
+      path: {{ .Values.health }}
+      port: {{ .Values.port }}
+    initialDelaySeconds: 10
+    timeoutSeconds: 5
+    periodSeconds: 10
+    failureThreshold: 5
+    successThreshold: 1
+
+  # Define extra environment variables for your application
+  extraEnv: {}
+
+  url: null
+
+backend:
+  image:
+    repository: null
+    tag: latest
+    # cmd: ["your_cmd"]
+    # args: ["an", "array", "of", "values"]
+
+  # Port to expose on the pod.
+  port: 8080
+
+  # Path for health check.
+  health: "/health"
+
+  # Readiness and liveness probe configuration.
+  readinessProbe: |
+    httpGet:
+      path: {{ .Values.health }}
+      port: {{ .Values.port }}
+    initialDelaySeconds: 10
+    timeoutSeconds: 5
+    periodSeconds: 10
+    failureThreshold: 3
+    successThreshold: 1
+
+  livenessProbe: |
+    httpGet:
+      path: {{ .Values.health }}
+      port: {{ .Values.port }}
+    initialDelaySeconds: 10
+    timeoutSeconds: 5
+    periodSeconds: 10
+    failureThreshold: 5
+    successThreshold: 1
+
+  # Define extra environment variables for your application
+  extraEnv: {}
+
+  url: null
+
+# Added Ingress configuration
+ingress:
+  enabled: true
+  className: "nginx"
+  annotations:
+    nginx.ingress.kubernetes.io/enable-cors: "true"
+    nginx.ingress.kubernetes.io/cors-allow-origin: "https://group-p7.webdev-25.ivia.isginf.ch"
+    nginx.ingress.kubernetes.io/cors-allow-methods: "GET, POST, PUT, DELETE, OPTIONS"
+    nginx.ingress.kubernetes.io/cors-allow-headers: "*"
+    nginx.ingress.kubernetes.io/cors-allow-credentials: "true"
+
+  hosts:
+    - host: group-p7.webdev-25.ivia.isginf.ch
+      paths:
+        - path: /
+          pathType: Prefix
+          backend:
+            service:
+              name: frontend
+              port:
+                number: 3000
+
+    - host: be.group-p7.webdev-25.ivia.isginf.ch
+      paths:
+        - path: /
+          pathType: Prefix
+          backend:
+            service:
+              name: backend
+              port:
+                number: 8080
+
+
